@@ -21,16 +21,12 @@ RUN git apply /tmp/actions-runner-results-proxy.patch \
   && cd src \
   && ./dev.sh layout Release
 
-# The runner invokes node20 to evaluate workflow expressions (for example,
-# hashFiles()) and can still execute Node 20 actions during GitHub's temporary
-# Node 24 opt-out. This runner cannot execute Docker container actions, so only
-# the Node copies used inside Alpine container steps are unreachable. Prune
-# those in the builder stage so they are absent from the final image layer.
-RUN test -x /opt/actions-runner-source/_layout/externals/node20/bin/node \
-  && test -x /opt/actions-runner-source/_layout/externals/node24/bin/node \
-  && rm -rf \
-    /opt/actions-runner-source/_layout/externals/node20_alpine \
-    /opt/actions-runner-source/_layout/externals/node24_alpine
+# The runner invokes node24 to evaluate workflow expressions (for example,
+# hashFiles()). This runner cannot execute Docker container actions, so only
+# the Node copy used inside Alpine container steps is unreachable. Prune it in
+# the builder stage so it is absent from the final image layer.
+RUN test -x /opt/actions-runner-source/_layout/externals/node24/bin/node \
+  && rm -rf /opt/actions-runner-source/_layout/externals/node24_alpine
 
 FROM ubuntu:24.04
 
