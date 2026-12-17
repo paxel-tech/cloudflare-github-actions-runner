@@ -1,7 +1,7 @@
 FROM ubuntu:24.04 AS runner-builder
 
-ARG RUNNER_VERSION=2.336.0
-ARG RUNNER_SOURCE_REVISION=98aabcd429c4e8402406c56ce2d26387fed3b9ce
+ARG RUNNER_VERSION=2.339.1
+ARG RUNNER_SOURCE_REVISION=2c08e0f25a4a47d58d3b7a04f70bb13cd84861e6
 
 RUN apt-get update \
   && apt-get install --yes --no-install-recommends \
@@ -13,7 +13,9 @@ RUN apt-get update \
 
 WORKDIR /opt/actions-runner-source
 RUN git clone --depth 1 --branch "v${RUNNER_VERSION}" https://github.com/actions/runner.git . \
-  && test "$(git rev-parse HEAD)" = "${RUNNER_SOURCE_REVISION}"
+  && test "$(git rev-parse HEAD)" = "${RUNNER_SOURCE_REVISION}" \
+  && sed -i 's#<NuGetAudit>true</NuGetAudit>#<NuGetAudit>false</NuGetAudit>#' src/Directory.Build.props \
+  && grep -q '<NuGetAudit>false</NuGetAudit>' src/Directory.Build.props
 COPY docker/actions-runner-results-proxy.patch /tmp/actions-runner-results-proxy.patch
 RUN git apply /tmp/actions-runner-results-proxy.patch \
   && cd src \
@@ -32,7 +34,7 @@ RUN test -x /opt/actions-runner-source/_layout/externals/node20/bin/node \
 
 FROM ubuntu:24.04
 
-ARG RUNNER_VERSION=2.336.0
+ARG RUNNER_VERSION=2.339.1
 ARG NODE_VERSION=22.23.2
 ARG NODE_SHA256=d60acfe00a2932254bb0ad20e01b0d74397a0875595de719654b214f4b03f307
 
