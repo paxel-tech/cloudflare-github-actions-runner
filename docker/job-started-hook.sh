@@ -30,9 +30,9 @@ case "$workflow_run_id" in
   ''|*[!0-9]*|0*) ;;
   *) assignment_endpoint="$assignment_endpoint?run_id=$workflow_run_id" ;;
 esac
-assignment_max_attempts=${CF_RUNNER_CACHE_ASSIGNMENT_MAX_ATTEMPTS:-30}
+assignment_max_attempts=${CF_RUNNER_CACHE_ASSIGNMENT_MAX_ATTEMPTS:-180}
 case "$assignment_max_attempts" in
-  ''|*[!0-9]*) assignment_max_attempts=30 ;;
+  ''|*[!0-9]*) assignment_max_attempts=180 ;;
 esac
 while [ "${assignment_max_attempts#0}" != "$assignment_max_attempts" ]; do
   assignment_max_attempts=${assignment_max_attempts#0}
@@ -41,7 +41,7 @@ if [ -z "$assignment_max_attempts" ]; then
   assignment_max_attempts=0
 fi
 if [ "$assignment_max_attempts" -lt 1 ]; then
-  assignment_max_attempts=30
+  assignment_max_attempts=180
 fi
 assignment_poll_seconds=${CF_RUNNER_CACHE_ASSIGNMENT_POLL_SECONDS:-1}
 case "$assignment_poll_seconds" in
