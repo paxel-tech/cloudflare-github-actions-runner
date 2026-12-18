@@ -657,18 +657,16 @@ export class AccountRunnerScheduler extends DurableObject<WorkerEnvironment> {
     };
   }
 
-  private activeJobCount(): number {
-    const row = this.rows<{ count: number }>(
-      `SELECT COUNT(*) AS count
-       FROM scheduler_jobs WHERE status IN (${activeStatusList()})`,
-      ...ACTIVE_JOB_STATES,
+  private reservedRunnerCount(): number {
+    const row = this.rows<{ count: number | null }>(
+      "SELECT COALESCE(SUM(reserved_count), 0) AS count FROM scheduler_slots",
     )[0];
     return row?.count ?? 0;
   }
 
   private canReserve(profile: RunnerProfile): boolean {
     return (
-      this.activeJobCount() < MAX_ACTIVE_JOBS &&
+      this.reservedRunnerCount() < MAX_ACTIVE_JOBS &&
       fitsAccountCapacity(this.reservedResources(), profile, DEFAULT_ACCOUNT_CAPACITY)
     );
   }
