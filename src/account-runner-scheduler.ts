@@ -1166,7 +1166,7 @@ export class AccountRunnerScheduler extends DurableObject<WorkerEnvironment> {
     return job?.status === "provisioning" && (runnerName === undefined || job.runner_name === runnerName);
   }
 
-  async runnerProvisioned(jobId: string, runnerName: string, runnerId: number): Promise<void> {
+  async runnerProvisioned(jobId: string, runnerName: string, runnerId: number): Promise<boolean> {
     this.ctx.storage.sql.exec(
       `UPDATE scheduler_jobs
        SET runner_id = ?, updated_at = ?
@@ -1183,7 +1183,7 @@ export class AccountRunnerScheduler extends DurableObject<WorkerEnvironment> {
       runnerId,
     )[0];
     if (job === undefined) {
-      return;
+      return false;
     }
     const timestamp = now();
     this.ctx.storage.sql.exec(
@@ -1213,6 +1213,7 @@ export class AccountRunnerScheduler extends DurableObject<WorkerEnvironment> {
       slotId: job?.slot_id ?? undefined,
       detail: { runnerId },
     });
+    return true;
   }
 
   async runnerStarted(runnerName: string): Promise<void> {
