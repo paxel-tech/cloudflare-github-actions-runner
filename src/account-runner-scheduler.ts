@@ -46,6 +46,9 @@ const RUNNER_CLEANUP_RETRY_MS = 60_000;
 const STALLED_CAPACITY_UPDATE_RECOVERY_MS = 60_000;
 const ACTIVE_JOB_STATES = ["admitted", "provisioning", "running", "releasing", "stopped-awaiting-completion"] as const;
 
+/** Hard ceiling on active runner jobs to bound concurrent runner containers. */
+const MAX_ACTIVE_JOBS = 20;
+
 type JobStatus =
   | "queued"
   | "admitted"
@@ -654,8 +657,20 @@ export class AccountRunnerScheduler extends DurableObject<WorkerEnvironment> {
     };
   }
 
+  private activeJobCount(): number {
+    const row = this.rows<{ count: number }>(
+      `SELECT COUNT(*) AS count
+       FROM scheduler_jobs WHERE status IN (${activeStatusList()})`,
+      ...ACTIVE_JOB_STATES,
+    )[0];
+    return row?.count ?? 0;
+  }
+
   private canReserve(profile: RunnerProfile): boolean {
-    return fitsAccountCapacity(this.reservedResources(), profile, DEFAULT_ACCOUNT_CAPACITY);
+    return (
+      this.activeJobCount() < MAX_ACTIVE_JOBS &&
+      fitsAccountCapacity(this.reservedResources(), profile, DEFAULT_ACCOUNT_CAPACITY)
+    );
   }
 
   private configuredCapacitySlots(): ConfiguredCapacitySlot[] {
