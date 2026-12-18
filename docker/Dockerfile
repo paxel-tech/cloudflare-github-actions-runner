@@ -64,8 +64,36 @@ RUN apt-get update \
     zip \
     zstd \
   && add-apt-repository --yes ppa:git-core/ppa \
+  && install -d /usr/share/postgresql-common/pgdg \
+  && curl --fail --silent --show-error --location \
+    --output /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+    https://www.postgresql.org/media/keys/ACCC4CF8.asc \
+  && echo 'deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt noble-pgdg main' \
+    > /etc/apt/sources.list.d/pgdg.list \
   && apt-get update \
-  && apt-get install --yes --no-install-recommends git git-lfs \
+  && apt-get install --yes --no-install-recommends \
+    git \
+    git-lfs \
+    sudo \
+    postgresql-18 \
+    redis-server \
+    composer \
+    php8.3-cli \
+    php8.3-bcmath \
+    php8.3-curl \
+    php8.3-gd \
+    php8.3-intl \
+    php8.3-mbstring \
+    php8.3-opcache \
+    php8.3-pcov \
+    php8.3-pgsql \
+    php8.3-redis \
+    php8.3-sqlite3 \
+    php8.3-xml \
+    php8.3-zip \
+  && phpdismod pcov \
+  && echo 'runner ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/runner \
+  && chmod 0440 /etc/sudoers.d/runner \
   && useradd --create-home --shell /bin/bash runner \
   && mkdir --parents /home/runner/actions-runner \
   && mkdir --parents "${RUNNER_TOOL_CACHE}/node/${NODE_VERSION}" \
