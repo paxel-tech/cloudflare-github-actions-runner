@@ -1,4 +1,4 @@
-FROM ubuntu:24.04 AS runner-builder
+FROM mirror.gcr.io/library/ubuntu:24.04 AS runner-builder
 
 ARG RUNNER_VERSION=2.339.1
 ARG RUNNER_SOURCE_REVISION=2c08e0f25a4a47d58d3b7a04f70bb13cd84861e6
@@ -28,7 +28,7 @@ RUN git apply /tmp/actions-runner-results-proxy.patch \
 RUN test -x /opt/actions-runner-source/_layout/externals/node24/bin/node \
   && rm -rf /opt/actions-runner-source/_layout/externals/node24_alpine
 
-FROM ubuntu:24.04
+FROM mirror.gcr.io/library/ubuntu:24.04
 
 ARG RUNNER_VERSION=2.339.1
 ARG NODE_VERSION=22.23.2
